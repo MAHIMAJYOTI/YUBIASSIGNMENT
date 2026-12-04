@@ -1,0 +1,12 @@
+﻿name: docker-build
+on: [push, workflow_dispatch]
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image (no secrets)
+        run: docker build -t yubi .
+      - name: Run end-to-end
+        run: time docker run --rm yubi
