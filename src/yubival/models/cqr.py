@@ -39,6 +39,7 @@ from numpy.typing import NDArray
 
 from yubival.config import Config
 from yubival.features.point_in_time import FEATURE_COLUMNS, LABEL_COLUMN
+from yubival.models.price_mapping import project_spread_support
 
 FloatArray = NDArray[np.float64]
 IntArray = NDArray[np.int64]
@@ -241,7 +242,10 @@ class CQRModel:
         for alpha, level in zip(self.config.alphas, self.config.coverage_levels(), strict=True):
             out[f"lower_{level}"] = bounds[alpha][0]
             out[f"upper_{level}"] = bounds[alpha][1]
-        return pd.DataFrame(out, index=rows.index)
+        # Project onto credit-spread support [0, inf); see project_spread_support.
+        return project_spread_support(
+            pd.DataFrame(out, index=rows.index), self.config.coverage_levels()
+        )
 
     def group_corrections(self) -> dict[str, float]:
         """``Q`` values this model applies: pooled, plus per bucket if Mondrian."""

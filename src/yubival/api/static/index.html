@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>yubival demo</title>
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5c6b7a;
+      --line: #d5dde5;
+      --bg: #f3f6f8;
+      --panel: #ffffff;
+      --accent: #0f6b5c;
+      --accent-soft: #d7ebe6;
+      --warn: #8a2f2f;
+      --warn-bg: #f8e8e8;
+      --bar-95: #9bb7c9;
+      --bar-90: #5f8fa6;
+      --bar-80: #2f6b82;
+      --point: #0f6b5c;
+      --font: "Segoe UI", "Helvetica Neue", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(900px 420px at 8% -10%, #dde8e4 0%, transparent 55%),
+        linear-gradient(180deg, #eef2f5 0%, var(--bg) 40%, #e8eef2 100%);
+      min-height: 100vh;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.35rem;
+    }
+    .lede {
+      color: var(--muted);
+      margin: 0 0 1.5rem;
+      max-width: 42rem;
+      line-height: 1.45;
+    }
+    .layout {
+      display: grid;
+      gap: 1.25rem;
+    }
+    @media (min-width: 860px) {
+      .layout { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1.1rem 1.15rem 1.25rem;
+    }
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem 0.85rem;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    label.full { grid-column: 1 / -1; }
+    input, select {
+      font: inherit;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0.5rem 0.55rem;
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .check {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.5rem;
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--ink);
+      margin-top: 1.35rem;
+    }
+    .check input { width: auto; }
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      margin-top: 0.35rem;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      border: 0;
+      border-radius: 6px;
+      padding: 0.62rem 1.05rem;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    #errors {
+      grid-column: 1 / -1;
+      display: none;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #e3bcbc;
+      border-radius: 6px;
+      padding: 0.7rem 0.8rem;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+    #errors.visible { display: block; }
+    .meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+    .meta dt { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .meta dd { margin: 0.15rem 0 0; font-weight: 600; }
+    .points {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .points .n { font-size: 1.45rem; font-weight: 650; letter-spacing: -0.02em; }
+    .points .k { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin-bottom: 1rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 0.45rem 0.35rem;
+      text-align: right;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .chart-title {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 0.4rem;
+      font-weight: 600;
+    }
+    svg { width: 100%; height: auto; display: block; }
+    .empty { color: var(--muted); font-size: 0.95rem; }
+    .legend {
+      display: flex;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      margin-top: 0.55rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 2px;
+      margin-right: 0.3rem;
+      vertical-align: -0.05rem;
+    }
+    .l95::before { background: var(--bar-95); }
+    .l90::before { background: var(--bar-90); }
+    .l80::before { background: var(--bar-80); }
+    .lp::before { background: var(--point); width: 0.18rem; height: 0.85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>yubival</h1>
+    <p class="lede">Value one bond with nested 80 / 90 / 95% intervals. Posts to the local API at <code>POST /value</code>.</p>
+    <div class="layout">
+      <section class="panel">
+        <form id="form" novalidate>
+          <label>Rating
+            <select name="rating" required>
+              <option>AAA</option><option>AA</option><option>A</option>
+              <option selected>BBB</option><option>BB</option><option>B</option><option>CCC</option>
+            </select>
+          </label>
+          <label>Sector
+            <select name="sector" required>
+              <option>Financials</option><option>Energy</option>
+              <option selected>Industrials</option><option>Utilities</option>
+              <option>Consumer</option><option>Healthcare</option>
+              <option>Technology</option><option>Telecom</option>
+            </select>
+          </label>
+          <label>Seniority
+            <select name="seniority" required>
+              <option>Senior Secured</option>
+              <option selected>Senior Unsecured</option>
+              <option>Subordinated</option>
+            </select>
+          </label>
+          <label>Coupon (decimal)
+            <input name="coupon" type="number" step="0.001" min="0" max="1" value="0.05" required />
+          </label>
+          <label>Maturity date
+            <input name="maturity_date" type="date" value="2030-06-15" required />
+          </label>
+          <label>Frequency
+            <select name="frequency" required>
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="4">4</option>
+            </select>
+          </label>
+          <label>Day count
+            <select name="day_count" required>
+              <option selected>30/360</option>
+              <option>ACT/ACT</option>
+            </select>
+          </label>
+          <label>Issuer id
+            <input name="issuer_id" type="text" value="NEW-ISSUER" maxlength="64" required />
+          </label>
+          <label>As-of date
+            <input name="as_of" type="date" value="2023-11-27" required />
+          </label>
+          <label>Calibration method
+            <select name="calibration_method" required>
+              <option value="ACI" selected>ACI</option>
+              <option value="rolling-CQR">rolling-CQR</option>
+            </select>
+          </label>
+          <label class="check"><input name="callable" type="checkbox" /> Callable</label>
+          <div class="actions">
+            <button type="submit" id="submit">Value bond</button>
+          </div>
+          <div id="errors" role="alert"></div>
+        </form>
+      </section>
+      <section class="panel" id="results">
+        <p class="empty" id="placeholder">Submit the form to see price, spread, intervals and liquidity metadata.</p>
+        <div id="out" hidden>
+          <div class="points">
+            <div><div class="k">Point price</div><div class="n" id="point_price">—</div></div>
+            <div><div class="k">Point spread (bps)</div><div class="n" id="point_spread">—</div></div>
+          </div>
+          <dl class="meta">
+            <div><dt>Liquidity bucket</dt><dd id="liq">—</dd></div>
+            <div><dt>Comparables</dt><dd id="n_comp">—</dd></div>
+            <div><dt>Curve date</dt><dd id="curve">—</dd></div>
+            <div><dt>Model version</dt><dd id="model">—</dd></div>
+            <div><dt>Calibration</dt><dd id="method">—</dd></div>
+            <div><dt>As of</dt><dd id="asof_out">—</dd></div>
+          </dl>
+          <table>
+            <thead>
+              <tr><th>Level</th><th>Spread lo</th><th>Spread hi</th><th>Price lo</th><th>Price hi</th></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <p class="chart-title">Price intervals (nested)</p>
+          <svg id="chart" viewBox="0 0 640 140" role="img" aria-label="Nested price intervals"></svg>
+          <div class="legend">
+            <span class="l95">95%</span>
+            <span class="l90">90%</span>
+            <span class="l80">80%</span>
+            <span class="lp">point</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var form = document.getElementById("form");
+      var errors = document.getElementById("errors");
+      var submit = document.getElementById("submit");
+      var placeholder = document.getElementById("placeholder");
+      var out = document.getElementById("out");
+      var tbody = document.getElementById("tbody");
+      var chart = document.getElementById("chart");
+
+      function fmt(x, digits) {
+        if (x === null || x === undefined || Number.isNaN(Number(x))) return "—";
+        return Number(x).toFixed(digits);
+      }
+
+      function showErrors(text) {
+        errors.textContent = text;
+        errors.classList.add("visible");
+      }
+
+      function clearErrors() {
+        errors.textContent = "";
+        errors.classList.remove("visible");
+      }
+
+      function formatDetail(detail) {
+        if (typeof detail === "string") return detail;
+        if (!Array.isArray(detail)) return JSON.stringify(detail, null, 2);
+        return detail.map(function (item) {
+          var loc = (item.loc || []).filter(function (p) { return p !== "body"; }).join(".");
+          var msg = item.msg || JSON.stringify(item);
+          return loc ? loc + ": " + msg : msg;
+        }).join("\n");
+      }
+
+      function drawBars(data) {
+        var levels = ["95", "90", "80"];
+        var colors = { "95": "#9bb7c9", "90": "#5f8fa6", "80": "#2f6b82" };
+        var point = data.point_price;
+        var lows = [];
+        var highs = [];
+        levels.forEach(function (lv) {
+          var iv = data.price_intervals[lv];
+          if (iv && iv.lower !== null && iv.upper !== null) {
+            lows.push(iv.lower);
+            highs.push(iv.upper);
+          }
+        });
+        if (point !== null && point !== undefined) {
+          lows.push(point);
+          highs.push(point);
+        }
+        chart.innerHTML = "";
+        if (!lows.length) {
+          chart.innerHTML = '<text x="16" y="72" fill="#5c6b7a" font-size="14">No finite price intervals</text>';
+          return;
+        }
+        var min = Math.min.apply(null, lows);
+        var max = Math.max.apply(null, highs);
+        var pad = (max - min) * 0.08 || 1;
+        min -= pad;
+        max += pad;
+        var left = 48;
+        var right = 620;
+        var width = right - left;
+        function x(v) { return left + ((v - min) / (max - min)) * width; }
+        var ns = "http://www.w3.org/2000/svg";
+        function el(name, attrs) {
+          var node = document.createElementNS(ns, name);
+          Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+          return node;
+        }
+        chart.appendChild(el("line", { x1: left, y1: 120, x2: right, y2: 120, stroke: "#d5dde5", "stroke-width": "1" }));
+        chart.appendChild(el("text", { x: left, y: 136, fill: "#5c6b7a", "font-size": "11" })).textContent = fmt(min, 2);
+        chart.appendChild(el("text", { x: right, y: 136, fill: "#5c6b7a", "font-size": "11", "text-anchor": "end" })).textContent = fmt(max, 2);
+        var y = { "95": 28, "90": 52, "80": 76 };
+        var h = 16;
+        levels.forEach(function (lv) {
+          var iv = data.price_intervals[lv];
+          if (!iv || iv.lower === null || iv.upper === null) return;
+          var x1 = x(iv.lower);
+          var x2 = x(iv.upper);
+          chart.appendChild(el("rect", {
+            x: x1, y: y[lv], width: Math.max(x2 - x1, 1), height: h,
+            rx: "3", fill: colors[lv]
+          }));
+          chart.appendChild(el("text", {
+            x: 8, y: y[lv] + 12, fill: "#5c6b7a", "font-size": "11"
+          })).textContent = lv + "%";
+        });
+        if (point !== null && point !== undefined) {
+          var xp = x(point);
+          chart.appendChild(el("line", {
+            x1: xp, y1: 18, x2: xp, y2: 108,
+            stroke: "#0f6b5c", "stroke-width": "2"
+          }));
+        }
+      }
+
+      function render(data) {
+        placeholder.hidden = true;
+        out.hidden = false;
+        document.getElementById("point_price").textContent = fmt(data.point_price, 4);
+        document.getElementById("point_spread").textContent = fmt(data.point_spread_bps, 2);
+        document.getElementById("liq").textContent = data.liquidity_bucket;
+        document.getElementById("n_comp").textContent = String(data.n_comparables);
+        document.getElementById("curve").textContent = data.curve_date;
+        document.getElementById("model").textContent = data.model_version;
+        document.getElementById("method").textContent = data.calibration_method;
+        document.getElementById("asof_out").textContent = data.as_of;
+        tbody.innerHTML = "";
+        ["80", "90", "95"].forEach(function (lv) {
+          var s = data.spread_intervals_bps[lv] || {};
+          var p = data.price_intervals[lv] || {};
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td>" + lv + "%</td>" +
+            "<td>" + fmt(s.lower, 2) + "</td>" +
+            "<td>" + fmt(s.upper, 2) + "</td>" +
+            "<td>" + fmt(p.lower, 4) + "</td>" +
+            "<td>" + fmt(p.upper, 4) + "</td>";
+          tbody.appendChild(tr);
+        });
+        drawBars(data);
+      }
+
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        clearErrors();
+        var fd = new FormData(form);
+        var body = {
+          rating: fd.get("rating"),
+          sector: fd.get("sector"),
+          seniority: fd.get("seniority"),
+          coupon: Number(fd.get("coupon")),
+          maturity_date: fd.get("maturity_date"),
+          frequency: Number(fd.get("frequency")),
+          day_count: fd.get("day_count"),
+          callable: fd.get("callable") === "on",
+          issuer_id: String(fd.get("issuer_id") || "").trim(),
+          as_of: fd.get("as_of"),
+          calibration_method: fd.get("calibration_method")
+        };
+        submit.disabled = true;
+        fetch("/value", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body)
+        }).then(function (res) {
+          return res.json().then(function (payload) {
+            return { ok: res.ok, status: res.status, payload: payload };
+          });
+        }).then(function (result) {
+          if (!result.ok) {
+            var detail = result.payload && result.payload.detail !== undefined
+              ? result.payload.detail
+              : result.payload;
+            showErrors("HTTP " + result.status + "\n" + formatDetail(detail));
+            return;
+          }
+          render(result.payload);
+        }).catch(function (err) {
+          showErrors(String(err && err.message ? err.message : err));
+        }).finally(function () {
+          submit.disabled = false;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

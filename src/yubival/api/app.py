@@ -1,8 +1,8 @@
-"""FastAPI app: ``POST /value``, ``POST /value/batch``, ``GET /health``.
+"""FastAPI app: ``GET /``, ``POST /value``, ``POST /value/batch``, ``GET /health``.
 
 The trained artifact is loaded once at startup (``lifespan``); requests
 only run inference. Start it with ``yubival serve`` or
-``uvicorn yubival.api.app:app``.
+``uvicorn yubival.api.app:app``. ``GET /`` serves the static demo page.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from yubival import __version__
 from yubival.api.schemas import (
@@ -33,6 +33,7 @@ from yubival.api.service import CalibrationMethod, Valuer
 from yubival.models.train import DEFAULT_ARTIFACT_PATH, load_artifact
 
 _BOND_FIELDS = tuple(BondRequest.model_fields)
+_DEMO_PAGE = Path(__file__).resolve().parent / "static" / "index.html"
 
 
 def create_app(valuer: Valuer | None = None, artifact_path: Path | None = None) -> FastAPI:
@@ -56,6 +57,10 @@ def create_app(valuer: Valuer | None = None, artifact_path: Path | None = None) 
         return JSONResponse(
             status_code=422, content={"detail": jsonable_encoder(_json_safe(exc.errors()))}
         )
+
+    @app.get("/", include_in_schema=False)
+    def demo() -> FileResponse:
+        return FileResponse(_DEMO_PAGE, media_type="text/html; charset=utf-8")
 
     @app.get("/health", response_model=Health)
     def health(request: Request) -> Health:

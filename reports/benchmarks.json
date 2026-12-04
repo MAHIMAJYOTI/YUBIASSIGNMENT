@@ -30,48 +30,48 @@
   "single_bond_inference": {
     "warmup": 5,
     "repeats": 50,
-    "p50_ms": 26.019,
-    "p95_ms": 30.42,
-    "p99_ms": 35.383,
-    "mean_ms": 26.532
+    "p50_ms": 28.027,
+    "p95_ms": 29.275,
+    "p99_ms": 29.826,
+    "mean_ms": 27.991
   },
   "single_bond_api_roundtrip": {
     "warmup": 5,
     "repeats": 50,
-    "p50_ms": 37.561,
-    "p95_ms": 41.292,
-    "p99_ms": 44.698,
-    "mean_ms": 37.858
+    "p50_ms": 41.573,
+    "p95_ms": 66.398,
+    "p99_ms": 100.254,
+    "mean_ms": 45.075
   },
   "single_bond_feature_query": {
     "warmup": 5,
     "repeats": 50,
-    "p50_ms": 2.509,
-    "p95_ms": 4.181,
-    "p99_ms": 4.933,
-    "mean_ms": 2.807
+    "p50_ms": 2.481,
+    "p95_ms": 3.164,
+    "p99_ms": 3.249,
+    "mean_ms": 2.553
   },
   "batch_inference": {
     "n_bonds": 10000,
     "warmup": 1,
     "repeats": 2,
-    "median_total_ms": 3336.5,
-    "min_total_ms": 3318.8,
-    "bonds_per_second": 2997.2,
+    "median_total_ms": 4015.5,
+    "min_total_ms": 3963.5,
+    "bonds_per_second": 2490.3,
     "n_nan_outputs": 0
   },
   "pipeline_seconds_single_run": {
-    "generate_data": 7.03,
+    "generate_data": 7.64,
     "write_data": 1.64,
-    "build_features": 3.46,
-    "train": 17.62,
-    "train.fit_quantile_models": 11.46,
-    "train.calibrate": 6.04,
+    "build_features": 3.56,
+    "train": 17.81,
+    "train.fit_quantile_models": 11.59,
+    "train.calibrate": 6.1,
     "save_artifact": 0.85,
-    "evaluate": 13.38,
-    "plots": 2.04,
-    "load_artifact": 0.47,
-    "benchmarks": 17.24,
-    "end_to_end": 63.73
+    "evaluate": 13.66,
+    "plots": 2.06,
+    "load_artifact": 0.39,
+    "benchmarks": 20.13,
+    "end_to_end": 67.75
   }
 }

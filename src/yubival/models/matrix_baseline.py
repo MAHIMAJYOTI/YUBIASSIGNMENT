@@ -35,6 +35,7 @@ from numpy.typing import NDArray
 
 from yubival.config import Config
 from yubival.features.point_in_time import LABEL_COLUMN
+from yubival.models.price_mapping import project_spread_support
 
 FloatArray = NDArray[np.float64]
 IntArray = NDArray[np.int64]
@@ -132,7 +133,9 @@ class MatrixBaseline:
         for j, level in enumerate(self.config.coverage_levels()):
             out[f"lower_{level}"] = point + np.minimum(q_low[:, j], 0.0)
             out[f"upper_{level}"] = point + np.maximum(q_high[:, j], 0.0)
-        return pd.DataFrame(out, index=rows.index)
+        return project_spread_support(
+            pd.DataFrame(out, index=rows.index), self.config.coverage_levels()
+        )
 
     def predict_point(self, rows: pd.DataFrame) -> FloatArray:
         """Interpolated matrix spread only; needs ``fit`` but not ``calibrate``."""

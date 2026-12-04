@@ -9,7 +9,12 @@ The latent spread of bond ``i`` on business day ``t`` is
             + common_factor(t)
             + widen[rating(i)] * 1{t >= t_shock}
 
-and is then floored at ``spread_floor``. ``NS`` is the Nelson-Siegel map.
+and is then floored at ``spread_floor`` (default 0). So every latent true
+credit spread is ``>= 0`` (strictly, never negative). Labels used for
+training and coverage are ``true_spread * 1e4`` bps and therefore also
+``>= 0``. Clipping model interval lowers at 0 bps can only remove
+economically impossible values and cannot reduce coverage against these
+labels. ``NS`` is the Nelson-Siegel map.
 The idiosyncratic shock is Gaussian with a standard deviation that increases
 as the rating gets worse, so low-rated names are genuinely harder to price.
 Issuer, sector, and seniority effects are cross-sectional, not time-series.
@@ -432,6 +437,7 @@ def _coupons(
     tau = np.array([curves[int(r)].tau for r in rating_index], dtype=np.float64)
     rf = nelson_siegel(tenor, config.rf_beta0, config.rf_beta1, config.rf_beta2, config.rf_tau)
     raw_spread = nelson_siegel(tenor, beta0, beta1, beta2, tau) + static_spread
+    # Invariant: true credit spreads are always >= spread_floor (default 0).
     spread = np.maximum(raw_spread, config.spread_floor)
     coupon = np.clip(rf + spread + coupon_noise, config.coupon_min, config.coupon_max)
     return np.where(is_zero, 0.0, coupon).astype(np.float64)
@@ -510,6 +516,7 @@ def _spread_panel(
         raw = raw + book.static_spread + float(factor[t])
         if t >= shock_index:
             raw = raw + widen
+        # Invariant: true credit spreads are always >= spread_floor (default 0).
         spread = np.maximum(raw, config.spread_floor)
         model_yield = rf + spread
         tenor_panel[:, t] = np.where(alive, tenor, np.nan)

@@ -58,6 +58,14 @@ def assert_valid_result(result: dict[str, Any]) -> None:
         previous = s
 
 
+def test_demo_page(client: TestClient) -> None:
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "<html" in response.text.lower()
+    assert "yubival" in response.text.lower()
+
+
 def test_health(client: TestClient) -> None:
     response = client.get("/health")
     assert response.status_code == 200

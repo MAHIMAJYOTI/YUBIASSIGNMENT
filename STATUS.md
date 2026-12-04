@@ -631,10 +631,10 @@ Slack / margin / window / gamma were selected **only on development seed 43**
 
 | Method | Cov 80 | Cov 90 | Cov 95 | Mean width 80 | Mean width 90 | Mean width 95 |
 |---|---|---|---|---|---|---|
-| matrix baseline | 0.564 | 0.661 | 0.725 | 124.360 | 161.121 | 193.542 |
-| static CQR | 0.419 | 0.520 | 0.610 | 48.313 | 70.740 | 98.258 |
+| matrix baseline | 0.564 | 0.661 | 0.725 | 124.352 | 161.058 | 193.285 |
+| static CQR | 0.419 | 0.520 | 0.610 | 48.310 | 70.734 | 98.249 |
 | rolling CQR (before slack fix) | 0.764 | 0.872 | 0.930 | 171.678 | 260.502 | 350.672 |
-| final (`rolling_cqr_aci`) | 0.810 | 0.909 | 0.959 | 204.590 | 320.333 | 420.333 |
+| final (`rolling_cqr_aci`) | 0.810 | 0.909 | 0.959 | 186.546 | 275.847 | 352.650 |
 
 Widths in bps. “Before slack fix” = Phase 3 rolling CQR on seed 42 (pre ACI /
 slack / W=7 retune). Floors at n=46497: 0.794 / 0.896 / 0.947.
@@ -677,4 +677,35 @@ Both under 3 minutes.
 
 ```text
 176 passed in 87.47s
+```
+
+## Frontend
+
+Minimal static demo at `src/yubival/api/static/index.html`, served by FastAPI
+`GET /` via `FileResponse` (no new dependencies). Form posts to `POST /value`
+and shows nested 80/90/95 price bars plus intervals / liquidity metadata.
+`test_demo_page` asserts `GET /` returns HTML.
+
+```text
+177 passed in 240.99s
+```
+
+## Spread floor fix
+
+Conformal lowers could be negative (economically impossible). After calibration,
+`project_spread_support` clips point and lower bounds at 0 bps (all methods),
+then prices are mapped from the clipped spreads. Generator true spreads are
+already `>= 0` via `spread_floor`, so coverage cannot fall.
+
+Seed-42 time test, default `rolling_cqr_aci` (n=46497):
+
+| | Cov 80/90/95 | Mean width 80/90/95 |
+|---|---|---|
+| Before floor | 0.810 / 0.909 / 0.959 | 204.590 / 320.333 / 420.333 |
+| After floor | 0.810 / 0.909 / 0.959 | 186.546 / 275.847 / 352.650 |
+
+Coverage unchanged; mean widths fell (impossible negative mass removed).
+
+```text
+183 passed in 102.64s
 ```

@@ -13,8 +13,9 @@ an interval maps endpoint-for-endpoint with the ends swapped:
 
 Coverage carries over exactly: ``s`` lies inside the spread interval iff
 ``P(s)`` lies inside the price interval. An infinite upper spread maps to a
-price floor of 0. An infinite, or impossibly negative, lower spread maps to
-an unbounded upper price.
+price floor of 0. After :func:`project_spread_support`, lower spread bounds
+are at least 0 bps, so the mapped price upper bound is finite for ordinary
+finite lowers.
 """
 
 from __future__ import annotations
@@ -32,6 +33,42 @@ from yubival.pricing.batch import BondBook
 from yubival.pricing.vectorized import CashflowGrid, dirty_prices
 
 FloatArray = NDArray[np.float64]
+
+# Credit spreads cannot be negative. The generator floors latent true spreads
+# at ``Config.spread_floor`` (default 0), so labels in bps are always >= 0.
+SPREAD_SUPPORT_FLOOR_BPS: float = 0.0
+
+
+def project_spread_support(
+    spreads: pd.DataFrame,
+    levels: Sequence[int],
+    floor_bps: float = SPREAD_SUPPORT_FLOOR_BPS,
+) -> pd.DataFrame:
+    """Project point and interval endpoints onto ``[floor_bps, +inf)``.
+
+    Additive conformal corrections can push a lower endpoint below zero even
+    though credit spreads have support ``[0, inf)``. True labels are always
+    ``>= 0`` (generator floors at ``spread_floor``), so raising a negative
+    lower bound to ``floor_bps`` only removes impossible values and cannot
+    reduce coverage. The point estimate is floored the same way, then kept
+    inside the narrowest band. Prices should be mapped from the projected
+    spreads so ``price_upper`` comes from the clipped spread lower.
+    """
+    out = spreads.copy()
+    point = np.maximum(out["spread_bps"].to_numpy(dtype=np.float64), floor_bps)
+    narrow_lo: FloatArray | None = None
+    narrow_hi: FloatArray | None = None
+    # Narrowest nominal level is the smallest percentage (80 among 80/90/95).
+    for level in sorted(levels):
+        lo = np.maximum(out[f"lower_{level}"].to_numpy(dtype=np.float64), floor_bps)
+        hi = np.maximum(out[f"upper_{level}"].to_numpy(dtype=np.float64), lo)
+        out[f"lower_{level}"] = lo
+        out[f"upper_{level}"] = hi
+        if narrow_lo is None:
+            narrow_lo, narrow_hi = lo, hi
+    assert narrow_lo is not None and narrow_hi is not None
+    out["spread_bps"] = np.clip(point, narrow_lo, narrow_hi)
+    return out
 
 
 def price_intervals(

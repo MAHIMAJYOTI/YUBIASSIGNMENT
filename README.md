@@ -55,6 +55,8 @@ Synthetic bonds, risk-free curves and noisy trades feed point-in-time features (
 2. `yubival value …` values one bond against the saved artifact  
 3. `yubival serve` starts the HTTP API (loads the artifact once)
 
+Demo UI: run `uv run yubival serve` and open http://localhost:8000
+
 ## Repo layout
 
 ```
