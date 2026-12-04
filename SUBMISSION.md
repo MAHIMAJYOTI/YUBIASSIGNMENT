@@ -1,8 +1,8 @@
 Problem 2 – Illiquid Asset Valuation & Uncertainty Calibration  
 Candidate Name: Mahima Jyoti  
 Institution & Roll Identifier: VIT | 23BAI10470  
-GitHub Repository Link: \<TO FILL\>  
-Target Commit Hash: \<TO FILL\>
+GitHub Repository Link: https://github.com/MAHIMAJYOTI/YUVIASSIGNMENT
+Target Commit Hash: c25e7865bee38fa10d5baae9c5aabc8893b50c8b
 
 ## 1 Problem Definition
 
