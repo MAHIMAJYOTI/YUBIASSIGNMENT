@@ -1,9 +1,12 @@
-Problem 2 – Illiquid Asset Valuation & Uncertainty Calibration  
-Candidate Name: Mahima Jyoti  
-Institution & Roll Identifier: VIT | 23BAI10470  
-GitHub Repository Link: https://github.com/MAHIMAJYOTI/YUVIASSIGNMENT
-Target Commit Hash: 228f0518a7e48afcf5f5205215363ee22fd52f13
+Submission Header: Problem 2 – Illiquid Asset Valuation & Uncertainty Calibration
 
+Candidate Name: Mahima Jyoti
+
+Institution & Roll Identifier: VIT | 23BAI10470
+
+GitHub Repository Link: https://github.com/MAHIMAJYOTI/YUBIASSIGNMENT
+
+Target Commit Hash: 228f0518a7e48afcf5f5205215363ee22fd52f13
 ## 1 Problem Definition
 
 Value illiquid corporate bonds with uncertainty: given static terms and an as-of date, return a point spread/price and nested 80/90/95% intervals when the bond rarely trades and the market can jump. Labels are latent true spreads; models may use only information known at valuation time.
@@ -18,6 +21,7 @@ Value illiquid corporate bonds with uncertainty: given static terms and an as-of
 
 - **CLI:** `yubival run-all`, `yubival value --rating BBB --sector … --maturity … --coupon … --as-of …`, `yubival serve`.
 - **API:** `GET /health`; `POST /value` and `POST /value/batch` (≤10 000) with rating, sector, seniority, coupon, maturity, frequency, day_count, callable, issuer_id, as_of. Response: point_price, point_spread_bps, nested spread/price intervals, liquidity_bucket, n_comparables, calibration_method, model_version. Invalid input → 422 naming the field. Artifact loaded once at startup.
+Demo UI: run `yubival serve` and open http://localhost:8000 — a form with preset scenarios (AAA, CCC, unknown issuer, long maturity, invalid input) shows point price/spread, nested 80/90/95% interval bars with a price/spread toggle, liquidity and comparables, and a compare panel showing how interval width changes across scenarios.
 
 ## 4 System Architecture & Technical Approach
 
