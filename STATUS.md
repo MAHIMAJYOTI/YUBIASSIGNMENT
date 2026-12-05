@@ -709,3 +709,5 @@ Coverage unchanged; mean widths fell (impossible negative mass removed).
 ```text
 183 passed in 102.64s
 ```
+
+UI redesign: demo `index.html` rebuilt as a two-column teal dashboard (health pill, presets, KPI cards, price/spread chart toggle, compare history); pytest still green.

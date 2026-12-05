@@ -3,23 +3,34 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>yubival demo</title>
+  <title>yubival — Illiquid Bond Valuation</title>
   <style>
     :root {
-      --ink: #1a2332;
-      --muted: #5c6b7a;
-      --line: #d5dde5;
-      --bg: #f3f6f8;
-      --panel: #ffffff;
-      --accent: #0f6b5c;
-      --accent-soft: #d7ebe6;
-      --warn: #8a2f2f;
-      --warn-bg: #f8e8e8;
-      --bar-95: #9bb7c9;
-      --bar-90: #5f8fa6;
-      --bar-80: #2f6b82;
-      --point: #0f6b5c;
-      --font: "Segoe UI", "Helvetica Neue", sans-serif;
+      --ink: #15202b;
+      --muted: #5a6b78;
+      --line: #e2e8ee;
+      --bg: #f4f7f9;
+      --card: #ffffff;
+      --accent: #0b5f56;
+      --accent-2: #147a6e;
+      --accent-soft: #e3f2ef;
+      --shadow: 0 8px 24px rgba(21, 32, 43, 0.06), 0 1px 2px rgba(21, 32, 43, 0.04);
+      --warn: #9b2c2c;
+      --warn-bg: #fdecec;
+      --warn-line: #f0c2c2;
+      --ok: #1f7a4c;
+      --ok-bg: #e7f6ee;
+      --bad: #9b2c2c;
+      --bad-bg: #fdecec;
+      --bar-95: #a8c5cf;
+      --bar-90: #5f97a8;
+      --bar-80: #2f6f82;
+      --point: #0b5f56;
+      --liq-liquid: #1f7a4c;
+      --liq-thin: #b7791f;
+      --liq-illiquid: #9b2c2c;
+      --radius: 14px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
     * { box-sizing: border-box; }
     body {
@@ -27,273 +38,517 @@
       font-family: var(--font);
       color: var(--ink);
       background:
-        radial-gradient(900px 420px at 8% -10%, #dde8e4 0%, transparent 55%),
-        linear-gradient(180deg, #eef2f5 0%, var(--bg) 40%, #e8eef2 100%);
+        radial-gradient(1000px 480px at 0% -5%, #d9ebe7 0%, transparent 55%),
+        linear-gradient(180deg, #eef3f6 0%, var(--bg) 45%, #e9eef2 100%);
       min-height: 100vh;
     }
-    main {
-      max-width: 980px;
+    .wrap {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 2rem 1.25rem 3rem;
+      padding: 1.75rem 1.25rem 3rem;
+    }
+    header.top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
     }
     h1 {
-      font-size: 1.65rem;
-      font-weight: 650;
-      letter-spacing: -0.02em;
-      margin: 0 0 0.35rem;
+      margin: 0;
+      font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
     }
-    .lede {
+    .subtitle {
+      margin: 0.45rem 0 0;
       color: var(--muted);
-      margin: 0 0 1.5rem;
-      max-width: 42rem;
+      font-size: 0.95rem;
       line-height: 1.45;
+      max-width: 46rem;
     }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pill::before {
+      content: "";
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .pill.ok { color: var(--ok); background: var(--ok-bg); border-color: #c7e8d4; }
+    .pill.bad { color: var(--bad); background: var(--bad-bg); border-color: var(--warn-line); }
+    .pill.wait { color: var(--muted); background: #eef2f5; border-color: var(--line); }
     .layout {
       display: grid;
       gap: 1.25rem;
+      align-items: start;
     }
-    @media (min-width: 860px) {
-      .layout { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
+    @media (min-width: 920px) {
+      .layout { grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); }
+      .sticky { position: sticky; top: 1rem; }
     }
-    .panel {
-      background: var(--panel);
+    .card {
+      background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 1.1rem 1.15rem 1.25rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.15rem 1.2rem 1.3rem;
     }
-    form {
+    .section-title {
+      margin: 0 0 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .section-title + .section-title { margin-top: 1.1rem; }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: #f8fafb;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 0.38rem 0.7rem;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .grid2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.75rem 0.85rem;
+      gap: 0.75rem 0.8rem;
     }
-    label {
+    @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+    label.field {
       display: flex;
       flex-direction: column;
       gap: 0.28rem;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 650;
       color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
-    label.full { grid-column: 1 / -1; }
+    label.field span.lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .help {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 0.95rem;
+      height: 0.95rem;
+      border-radius: 50%;
+      border: 1px solid #c5d0d8;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: help;
+      background: #fff;
+    }
     input, select {
       font: inherit;
       color: var(--ink);
       border: 1px solid var(--line);
-      border-radius: 6px;
-      padding: 0.5rem 0.55rem;
+      border-radius: 9px;
+      padding: 0.55rem 0.6rem;
       background: #fff;
+      width: 100%;
     }
     input:focus, select:focus {
       outline: 2px solid var(--accent-soft);
       border-color: var(--accent);
     }
-    .check {
-      flex-direction: row;
+    .check-row {
+      display: flex;
       align-items: center;
       gap: 0.5rem;
-      text-transform: none;
-      letter-spacing: 0;
-      font-size: 0.95rem;
+      margin-top: 0.85rem;
+      font-size: 0.92rem;
       font-weight: 500;
       color: var(--ink);
-      margin-top: 1.35rem;
     }
-    .check input { width: auto; }
-    .actions {
-      grid-column: 1 / -1;
-      display: flex;
-      gap: 0.75rem;
+    .check-row input { width: auto; }
+    .actions { margin-top: 1rem; }
+    button.primary {
+      display: inline-flex;
       align-items: center;
-      margin-top: 0.35rem;
-    }
-    button {
-      font: inherit;
-      font-weight: 600;
+      justify-content: center;
+      gap: 0.55rem;
+      min-width: 9.5rem;
       border: 0;
-      border-radius: 6px;
-      padding: 0.62rem 1.05rem;
+      border-radius: 10px;
+      padding: 0.72rem 1.15rem;
       background: var(--accent);
       color: #fff;
+      font: inherit;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 6px 14px rgba(11, 95, 86, 0.22);
     }
-    button:disabled { opacity: 0.55; cursor: wait; }
-    #errors {
-      grid-column: 1 / -1;
+    button.primary:hover { background: var(--accent-2); }
+    button.primary:disabled { opacity: 0.65; cursor: wait; }
+    .spinner {
+      width: 0.95rem;
+      height: 0.95rem;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
       display: none;
+    }
+    button.primary.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #errors {
+      display: none;
+      margin-top: 0.9rem;
       background: var(--warn-bg);
+      border: 1px solid var(--warn-line);
       color: var(--warn);
-      border: 1px solid #e3bcbc;
-      border-radius: 6px;
-      padding: 0.7rem 0.8rem;
-      font-size: 0.92rem;
+      border-radius: 10px;
+      padding: 0.8rem 0.9rem;
+      font-size: 0.9rem;
       line-height: 1.4;
-      white-space: pre-wrap;
     }
     #errors.visible { display: block; }
-    .meta {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.55rem 1rem;
-      margin-bottom: 1rem;
-      font-size: 0.95rem;
-    }
-    .meta dt { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    .meta dd { margin: 0.15rem 0 0; font-weight: 600; }
-    .points {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem 1.5rem;
-      margin-bottom: 1rem;
-    }
-    .points .n { font-size: 1.45rem; font-weight: 650; letter-spacing: -0.02em; }
-    .points .k { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
-      margin-bottom: 1rem;
-    }
-    th, td {
-      border-bottom: 1px solid var(--line);
-      padding: 0.45rem 0.35rem;
-      text-align: right;
-    }
-    th:first-child, td:first-child { text-align: left; }
-    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    .chart-title {
-      font-size: 0.8rem;
-      color: var(--muted);
+    #errors h3 {
+      margin: 0 0 0.45rem;
+      font-size: 0.85rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      margin: 0 0 0.4rem;
-      font-weight: 600;
     }
-    svg { width: 100%; height: auto; display: block; }
-    .empty { color: var(--muted); font-size: 0.95rem; }
-    .legend {
+    #errors ul { margin: 0; padding-left: 1.1rem; }
+    #errors li { margin: 0.2rem 0; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+    @media (min-width: 720px) {
+      .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    .kpi {
+      background: linear-gradient(180deg, #fff 0%, #f8fbfb 100%);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.75rem 0.8rem;
+      min-height: 4.6rem;
+    }
+    .kpi .k {
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .kpi .v {
+      margin-top: 0.35rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+      text-transform: lowercase;
+    }
+    .badge.liquid { background: var(--liq-liquid); }
+    .badge.thin, .badge.medium { background: var(--liq-thin); }
+    .badge.illiquid { background: var(--liq-illiquid); }
+    .panel-head {
       display: flex;
-      gap: 0.9rem;
       flex-wrap: wrap;
-      margin-top: 0.55rem;
-      font-size: 0.82rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin: 0.2rem 0 0.55rem;
+    }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .toggle {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      background: #f7fafb;
+    }
+    .toggle button {
+      border: 0;
+      background: transparent;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 650;
+      padding: 0.35rem 0.75rem;
+      cursor: pointer;
       color: var(--muted);
     }
-    .legend span::before {
-      content: "";
+    .toggle button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    svg.chart { width: 100%; height: auto; display: block; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-top: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .legend i {
       display: inline-block;
       width: 0.7rem;
       height: 0.7rem;
       border-radius: 2px;
-      margin-right: 0.3rem;
+      margin-right: 0.28rem;
       vertical-align: -0.05rem;
     }
-    .l95::before { background: var(--bar-95); }
-    .l90::before { background: var(--bar-90); }
-    .l80::before { background: var(--bar-80); }
-    .lp::before { background: var(--point); width: 0.18rem; height: 0.85rem; }
+    .legend .p i { width: 0.18rem; height: 0.85rem; background: var(--point); }
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 0.85rem;
+    }
+    table.data th, table.data td {
+      border-bottom: 1px solid var(--line);
+      padding: 0.5rem 0.4rem;
+    }
+    table.data th {
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      text-align: right;
+    }
+    table.data th:first-child, table.data td:first-child { text-align: left; }
+    table.data td { text-align: right; font-variant-numeric: tabular-nums; }
+    table.compare th, table.compare td { text-align: left; }
+    table.compare th:nth-child(4), table.compare td:nth-child(4),
+    table.compare th:nth-child(5), table.compare td:nth-child(5) {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .meta {
+      margin: 0.85rem 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+    .compare-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1.15rem;
+      margin-bottom: 0.45rem;
+    }
+    .compare-head h2 { margin: 0; font-size: 0.95rem; }
+    button.ghost {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 0.35rem 0.65rem;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 650;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    button.ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .empty {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0.2rem 0 0;
+      line-height: 1.45;
+    }
+    #out[hidden], #placeholder[hidden] { display: none !important; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>yubival</h1>
-    <p class="lede">Value one bond with nested 80 / 90 / 95% intervals. Posts to the local API at <code>POST /value</code>.</p>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1>yubival — Illiquid Bond Valuation</h1>
+        <p class="subtitle">Point estimate + distribution-free 80/90/95% intervals (conformalized quantile regression, rolling calibration, ACI)</p>
+      </div>
+      <div id="health" class="pill wait" aria-live="polite">Checking API…</div>
+    </header>
+
     <div class="layout">
-      <section class="panel">
+      <aside class="card sticky">
+        <div class="section-title">Scenarios</div>
+        <div class="presets" id="presets"></div>
+
         <form id="form" novalidate>
-          <label>Rating
-            <select name="rating" required>
-              <option>AAA</option><option>AA</option><option>A</option>
-              <option selected>BBB</option><option>BB</option><option>B</option><option>CCC</option>
-            </select>
-          </label>
-          <label>Sector
-            <select name="sector" required>
-              <option>Financials</option><option>Energy</option>
-              <option selected>Industrials</option><option>Utilities</option>
-              <option>Consumer</option><option>Healthcare</option>
-              <option>Technology</option><option>Telecom</option>
-            </select>
-          </label>
-          <label>Seniority
-            <select name="seniority" required>
-              <option>Senior Secured</option>
-              <option selected>Senior Unsecured</option>
-              <option>Subordinated</option>
-            </select>
-          </label>
-          <label>Coupon (decimal)
-            <input name="coupon" type="number" step="0.001" min="0" max="1" value="0.05" required />
-          </label>
-          <label>Maturity date
-            <input name="maturity_date" type="date" value="2030-06-15" required />
-          </label>
-          <label>Frequency
-            <select name="frequency" required>
-              <option value="1">1</option>
-              <option value="2" selected>2</option>
-              <option value="4">4</option>
-            </select>
-          </label>
-          <label>Day count
-            <select name="day_count" required>
-              <option selected>30/360</option>
-              <option>ACT/ACT</option>
-            </select>
-          </label>
-          <label>Issuer id
-            <input name="issuer_id" type="text" value="NEW-ISSUER" maxlength="64" required />
-          </label>
-          <label>As-of date
-            <input name="as_of" type="date" value="2023-11-27" required />
-          </label>
-          <label>Calibration method
-            <select name="calibration_method" required>
-              <option value="ACI" selected>ACI</option>
-              <option value="rolling-CQR">rolling-CQR</option>
-            </select>
-          </label>
-          <label class="check"><input name="callable" type="checkbox" /> Callable</label>
+          <div class="section-title">Bond terms</div>
+          <div class="grid2">
+            <label class="field"><span class="lbl">Rating <span class="help" title="Credit rating bucket used by the model vocabulary.">?</span></span>
+              <select name="rating" id="rating">
+                <option>AAA</option><option>AA</option><option>A</option>
+                <option selected>BBB</option><option>BB</option><option>B</option><option>CCC</option>
+              </select>
+            </label>
+            <label class="field"><span class="lbl">Sector <span class="help" title="Industry sector of the issuer.">?</span></span>
+              <select name="sector" id="sector">
+                <option>Financials</option><option>Energy</option>
+                <option selected>Industrials</option><option>Utilities</option>
+                <option>Consumer</option><option>Healthcare</option>
+                <option>Technology</option><option>Telecom</option>
+              </select>
+            </label>
+            <label class="field"><span class="lbl">Seniority <span class="help" title="Capital-structure rank of the bond.">?</span></span>
+              <select name="seniority" id="seniority">
+                <option>Senior Secured</option>
+                <option selected>Senior Unsecured</option>
+                <option>Subordinated</option>
+              </select>
+            </label>
+            <label class="field"><span class="lbl">Coupon % <span class="help" title="Annual coupon in percent; converted to a decimal for the API.">?</span></span>
+              <input name="coupon_pct" id="coupon_pct" type="number" step="0.01" min="0" value="5.00" />
+            </label>
+            <label class="field"><span class="lbl">Maturity <span class="help" title="Final payment date; must be strictly after as-of.">?</span></span>
+              <input name="maturity_date" id="maturity_date" type="date" value="2030-06-15" />
+            </label>
+            <label class="field"><span class="lbl">Frequency <span class="help" title="Coupon payments per year: 1, 2, or 4.">?</span></span>
+              <select name="frequency" id="frequency">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="4">4</option>
+              </select>
+            </label>
+            <label class="field"><span class="lbl">Day count <span class="help" title="Accrual convention for accrued interest and schedule.">?</span></span>
+              <select name="day_count" id="day_count">
+                <option selected>30/360</option>
+                <option>ACT/ACT</option>
+              </select>
+            </label>
+            <label class="check-row" style="grid-column: 1 / -1;">
+              <input name="callable" id="callable" type="checkbox" />
+              <span>Callable <span class="help" title="Whether the bond can be called by the issuer.">?</span></span>
+            </label>
+          </div>
+
+          <div class="section-title" style="margin-top: 1.15rem;">Valuation</div>
+          <div class="grid2">
+            <label class="field"><span class="lbl">Issuer id <span class="help" title="Issuer key; unknown ids are valued without own-trade history.">?</span></span>
+              <input name="issuer_id" id="issuer_id" type="text" value="NEW-ISSUER" maxlength="64" />
+            </label>
+            <label class="field"><span class="lbl">As-of date <span class="help" title="Valuation date; only information dated strictly before this is used.">?</span></span>
+              <input name="as_of" id="as_of" type="date" value="2023-11-27" />
+            </label>
+            <label class="field" style="grid-column: 1 / -1;"><span class="lbl">Calibration method <span class="help" title="rolling-CQR uses a local window; ACI adapts the miscoverage level online.">?</span></span>
+              <select name="calibration_method" id="calibration_method">
+                <option value="ACI" selected>ACI</option>
+                <option value="rolling-CQR">rolling-CQR</option>
+              </select>
+            </label>
+          </div>
+
           <div class="actions">
-            <button type="submit" id="submit">Value bond</button>
+            <button type="submit" class="primary" id="submit">
+              <span class="spinner" aria-hidden="true"></span>
+              <span class="label">Value bond</span>
+            </button>
           </div>
           <div id="errors" role="alert"></div>
         </form>
-      </section>
-      <section class="panel" id="results">
-        <p class="empty" id="placeholder">Submit the form to see price, spread, intervals and liquidity metadata.</p>
+      </aside>
+
+      <section class="card">
+        <p class="empty" id="placeholder">Choose a scenario or fill the form, then value a bond to see nested intervals, liquidity context, and a short comparison history.</p>
         <div id="out" hidden>
-          <div class="points">
-            <div><div class="k">Point price</div><div class="n" id="point_price">—</div></div>
-            <div><div class="k">Point spread (bps)</div><div class="n" id="point_spread">—</div></div>
+          <div class="kpis">
+            <div class="kpi"><div class="k">Point price</div><div class="v" id="kpi_price">—</div></div>
+            <div class="kpi"><div class="k">Point spread (bps)</div><div class="v" id="kpi_spread">—</div></div>
+            <div class="kpi"><div class="k">90% price range</div><div class="v" id="kpi_range">—</div></div>
+            <div class="kpi"><div class="k">Liquidity</div><div class="v" id="kpi_liq">—</div></div>
+            <div class="kpi"><div class="k">Comparables</div><div class="v" id="kpi_comp">—</div></div>
           </div>
-          <dl class="meta">
-            <div><dt>Liquidity bucket</dt><dd id="liq">—</dd></div>
-            <div><dt>Comparables</dt><dd id="n_comp">—</dd></div>
-            <div><dt>Curve date</dt><dd id="curve">—</dd></div>
-            <div><dt>Model version</dt><dd id="model">—</dd></div>
-            <div><dt>Calibration</dt><dd id="method">—</dd></div>
-            <div><dt>As of</dt><dd id="asof_out">—</dd></div>
-          </dl>
-          <table>
+
+          <div class="panel-head">
+            <h2>Nested intervals</h2>
+            <div class="toggle" role="group" aria-label="Chart units">
+              <button type="button" id="mode_price" class="active">Price</button>
+              <button type="button" id="mode_spread">Spread (bps)</button>
+            </div>
+          </div>
+          <svg class="chart" id="chart" viewBox="0 0 720 190" role="img" aria-label="Nested intervals"></svg>
+          <div class="legend">
+            <span><i style="background:var(--bar-95)"></i>95%</span>
+            <span><i style="background:var(--bar-90)"></i>90%</span>
+            <span><i style="background:var(--bar-80)"></i>80%</span>
+            <span class="p"><i></i>point</span>
+          </div>
+
+          <table class="data">
             <thead>
-              <tr><th>Level</th><th>Spread lo</th><th>Spread hi</th><th>Price lo</th><th>Price hi</th></tr>
+              <tr>
+                <th>Level</th>
+                <th>Spread lo</th>
+                <th>Spread hi</th>
+                <th>Price lo</th>
+                <th>Price hi</th>
+              </tr>
             </thead>
             <tbody id="tbody"></tbody>
           </table>
-          <p class="chart-title">Price intervals (nested)</p>
-          <svg id="chart" viewBox="0 0 640 140" role="img" aria-label="Nested price intervals"></svg>
-          <div class="legend">
-            <span class="l95">95%</span>
-            <span class="l90">90%</span>
-            <span class="l80">80%</span>
-            <span class="lp">point</span>
+          <p class="meta" id="meta">—</p>
+
+          <div class="compare-head">
+            <h2>Compare (last 5)</h2>
+            <button type="button" class="ghost" id="clear_compare">Clear</button>
           </div>
+          <table class="data compare">
+            <thead>
+              <tr>
+                <th>Rating</th>
+                <th>Issuer</th>
+                <th>Method</th>
+                <th>Price</th>
+                <th>90% width (price)</th>
+              </tr>
+            </thead>
+            <tbody id="compare_body">
+              <tr><td colspan="5" style="color:var(--muted);">No valuations yet.</td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
     </div>
-  </main>
+  </div>
+
   <script>
     (function () {
       var form = document.getElementById("form");
@@ -303,107 +558,281 @@
       var out = document.getElementById("out");
       var tbody = document.getElementById("tbody");
       var chart = document.getElementById("chart");
+      var health = document.getElementById("health");
+      var compareBody = document.getElementById("compare_body");
+      var chartMode = "price";
+      var lastPayload = null;
+      var history = [];
+      var KNOWN_ISSUER = "ISS0020";
+
+      var presets = [
+        {
+          name: "Investment grade (AAA)",
+          values: {
+            rating: "AAA", sector: "Financials", seniority: "Senior Unsecured",
+            coupon_pct: "3.50", maturity_date: "2030-06-15", frequency: "2",
+            day_count: "30/360", callable: false, issuer_id: KNOWN_ISSUER,
+            as_of: "2023-11-27", calibration_method: "ACI"
+          }
+        },
+        {
+          name: "Distressed (CCC)",
+          values: {
+            rating: "CCC", sector: "Energy", seniority: "Subordinated",
+            coupon_pct: "12.00", maturity_date: "2028-03-15", frequency: "2",
+            day_count: "30/360", callable: true, issuer_id: "NEW-ISSUER",
+            as_of: "2023-11-27", calibration_method: "ACI"
+          }
+        },
+        {
+          name: "Unknown issuer",
+          values: {
+            rating: "BBB", sector: "Industrials", seniority: "Senior Unsecured",
+            coupon_pct: "5.00", maturity_date: "2030-06-15", frequency: "2",
+            day_count: "30/360", callable: false, issuer_id: "NEW-ISSUER",
+            as_of: "2023-11-27", calibration_method: "ACI"
+          }
+        },
+        {
+          name: "Long maturity (2045)",
+          values: {
+            rating: "A", sector: "Utilities", seniority: "Senior Secured",
+            coupon_pct: "4.25", maturity_date: "2045-12-15", frequency: "2",
+            day_count: "ACT/ACT", callable: false, issuer_id: KNOWN_ISSUER,
+            as_of: "2023-11-27", calibration_method: "rolling-CQR"
+          }
+        },
+        {
+          name: "Invalid input (negative coupon)",
+          values: {
+            rating: "BBB", sector: "Industrials", seniority: "Senior Unsecured",
+            coupon_pct: "-1.00", maturity_date: "2030-06-15", frequency: "2",
+            day_count: "30/360", callable: false, issuer_id: "NEW-ISSUER",
+            as_of: "2023-11-27", calibration_method: "ACI"
+          }
+        }
+      ];
+
+      function $(id) { return document.getElementById(id); }
+
+      function applyPreset(values) {
+        $("rating").value = values.rating;
+        $("sector").value = values.sector;
+        $("seniority").value = values.seniority;
+        $("coupon_pct").value = values.coupon_pct;
+        $("maturity_date").value = values.maturity_date;
+        $("frequency").value = values.frequency;
+        $("day_count").value = values.day_count;
+        $("callable").checked = !!values.callable;
+        $("issuer_id").value = values.issuer_id;
+        $("as_of").value = values.as_of;
+        $("calibration_method").value = values.calibration_method;
+        clearErrors();
+      }
+
+      (function buildPresets() {
+        var box = document.getElementById("presets");
+        presets.forEach(function (p) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.textContent = p.name;
+          btn.addEventListener("click", function () { applyPreset(p.values); });
+          box.appendChild(btn);
+        });
+      })();
 
       function fmt(x, digits) {
         if (x === null || x === undefined || Number.isNaN(Number(x))) return "—";
         return Number(x).toFixed(digits);
       }
 
-      function showErrors(text) {
-        errors.textContent = text;
-        errors.classList.add("visible");
-      }
-
       function clearErrors() {
-        errors.textContent = "";
+        errors.innerHTML = "";
         errors.classList.remove("visible");
       }
 
-      function formatDetail(detail) {
-        if (typeof detail === "string") return detail;
-        if (!Array.isArray(detail)) return JSON.stringify(detail, null, 2);
-        return detail.map(function (item) {
-          var loc = (item.loc || []).filter(function (p) { return p !== "body"; }).join(".");
-          var msg = item.msg || JSON.stringify(item);
-          return loc ? loc + ": " + msg : msg;
-        }).join("\n");
+      function showErrors(items) {
+        var html = "<h3>Validation errors</h3><ul>";
+        items.forEach(function (item) {
+          html += "<li><strong>" + escapeHtml(item.field) + "</strong>: " + escapeHtml(item.message) + "</li>";
+        });
+        html += "</ul>";
+        errors.innerHTML = html;
+        errors.classList.add("visible");
       }
 
-      function drawBars(data) {
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function parseDetail(detail) {
+        if (typeof detail === "string") {
+          return [{ field: "request", message: detail }];
+        }
+        if (!Array.isArray(detail)) {
+          return [{ field: "request", message: JSON.stringify(detail) }];
+        }
+        return detail.map(function (item) {
+          var loc = (item.loc || []).filter(function (p) { return p !== "body"; });
+          var field = loc.length ? loc.join(".") : "request";
+          return { field: field, message: item.msg || String(item) };
+        });
+      }
+
+      function setLoading(on) {
+        submit.disabled = on;
+        submit.classList.toggle("loading", on);
+        submit.querySelector(".label").textContent = on ? "Valuing…" : "Value bond";
+      }
+
+      function badgeHtml(bucket) {
+        var cls = String(bucket || "").toLowerCase();
+        if (cls === "thin") cls = "thin";
+        return '<span class="badge ' + escapeHtml(cls) + '">' + escapeHtml(bucket) + "</span>";
+      }
+
+      function drawChart(data, mode) {
+        var ns = "http://www.w3.org/2000/svg";
         var levels = ["95", "90", "80"];
-        var colors = { "95": "#9bb7c9", "90": "#5f8fa6", "80": "#2f6b82" };
-        var point = data.point_price;
+        var colors = { "95": "#a8c5cf", "90": "#5f97a8", "80": "#2f6f82" };
+        var yPos = { "95": 42, "90": 72, "80": 102 };
+        var point = mode === "price" ? data.point_price : data.point_spread_bps;
+        var intervals = mode === "price" ? data.price_intervals : data.spread_intervals_bps;
         var lows = [];
         var highs = [];
         levels.forEach(function (lv) {
-          var iv = data.price_intervals[lv];
+          var iv = intervals[lv];
           if (iv && iv.lower !== null && iv.upper !== null) {
-            lows.push(iv.lower);
-            highs.push(iv.upper);
+            lows.push(Number(iv.lower));
+            highs.push(Number(iv.upper));
           }
         });
         if (point !== null && point !== undefined) {
-          lows.push(point);
-          highs.push(point);
+          lows.push(Number(point));
+          highs.push(Number(point));
         }
         chart.innerHTML = "";
+        function el(name, attrs, text) {
+          var node = document.createElementNS(ns, name);
+          Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+          if (text !== undefined) node.textContent = text;
+          return node;
+        }
         if (!lows.length) {
-          chart.innerHTML = '<text x="16" y="72" fill="#5c6b7a" font-size="14">No finite price intervals</text>';
+          chart.appendChild(el("text", { x: 24, y: 96, fill: "#5a6b78", "font-size": "14" }, "No finite intervals"));
           return;
         }
         var min = Math.min.apply(null, lows);
         var max = Math.max.apply(null, highs);
-        var pad = (max - min) * 0.08 || 1;
+        var pad = (max - min) * 0.08 || (mode === "price" ? 0.5 : 5);
         min -= pad;
         max += pad;
-        var left = 48;
-        var right = 620;
+        var left = 56;
+        var right = 690;
         var width = right - left;
         function x(v) { return left + ((v - min) / (max - min)) * width; }
-        var ns = "http://www.w3.org/2000/svg";
-        function el(name, attrs) {
-          var node = document.createElementNS(ns, name);
-          Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
-          return node;
+        var digits = mode === "price" ? 2 : 1;
+        chart.appendChild(el("text", {
+          x: 16, y: 18, fill: "#5a6b78", "font-size": "12", "font-weight": "700"
+        }, mode === "price" ? "Clean price" : "Spread (bps)"));
+        chart.appendChild(el("line", {
+          x1: left, y1: 150, x2: right, y2: 150, stroke: "#d5dde5", "stroke-width": "1"
+        }));
+        var ticks = 5;
+        for (var i = 0; i <= ticks; i++) {
+          var tv = min + (max - min) * (i / ticks);
+          var tx = x(tv);
+          chart.appendChild(el("line", {
+            x1: tx, y1: 146, x2: tx, y2: 154, stroke: "#c5d0d8", "stroke-width": "1"
+          }));
+          chart.appendChild(el("text", {
+            x: tx, y: 170, fill: "#5a6b78", "font-size": "11",
+            "text-anchor": i === 0 ? "start" : (i === ticks ? "end" : "middle")
+          }, fmt(tv, digits)));
         }
-        chart.appendChild(el("line", { x1: left, y1: 120, x2: right, y2: 120, stroke: "#d5dde5", "stroke-width": "1" }));
-        chart.appendChild(el("text", { x: left, y: 136, fill: "#5c6b7a", "font-size": "11" })).textContent = fmt(min, 2);
-        chart.appendChild(el("text", { x: right, y: 136, fill: "#5c6b7a", "font-size": "11", "text-anchor": "end" })).textContent = fmt(max, 2);
-        var y = { "95": 28, "90": 52, "80": 76 };
-        var h = 16;
         levels.forEach(function (lv) {
-          var iv = data.price_intervals[lv];
+          var iv = intervals[lv];
           if (!iv || iv.lower === null || iv.upper === null) return;
           var x1 = x(iv.lower);
           var x2 = x(iv.upper);
           chart.appendChild(el("rect", {
-            x: x1, y: y[lv], width: Math.max(x2 - x1, 1), height: h,
-            rx: "3", fill: colors[lv]
+            x: x1, y: yPos[lv], width: Math.max(x2 - x1, 1), height: 18,
+            rx: "4", fill: colors[lv]
           }));
           chart.appendChild(el("text", {
-            x: 8, y: y[lv] + 12, fill: "#5c6b7a", "font-size": "11"
-          })).textContent = lv + "%";
+            x: 12, y: yPos[lv] + 13, fill: "#5a6b78", "font-size": "11"
+          }, lv + "%"));
         });
         if (point !== null && point !== undefined) {
           var xp = x(point);
           chart.appendChild(el("line", {
-            x1: xp, y1: 18, x2: xp, y2: 108,
-            stroke: "#0f6b5c", "stroke-width": "2"
+            x1: xp, y1: 28, x2: xp, y2: 140,
+            stroke: "#0b5f56", "stroke-width": "2"
           }));
+          chart.appendChild(el("circle", {
+            cx: xp, cy: 28, r: 4, fill: "#0b5f56"
+          }));
+          chart.appendChild(el("text", {
+            x: Math.min(Math.max(xp, left + 28), right - 28),
+            y: 22, fill: "#0b5f56", "font-size": "11", "font-weight": "700",
+            "text-anchor": "middle"
+          }, fmt(point, digits)));
         }
+      }
+
+      function renderCompare() {
+        if (!history.length) {
+          compareBody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No valuations yet.</td></tr>';
+          return;
+        }
+        compareBody.innerHTML = "";
+        history.forEach(function (row) {
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td>" + escapeHtml(row.rating) + "</td>" +
+            "<td>" + escapeHtml(row.issuer) + "</td>" +
+            "<td>" + escapeHtml(row.method) + "</td>" +
+            "<td>" + escapeHtml(row.price) + "</td>" +
+            "<td>" + escapeHtml(row.width90) + "</td>";
+          compareBody.appendChild(tr);
+        });
+      }
+
+      function pushHistory(req, data) {
+        var p90 = data.price_intervals["90"] || {};
+        var width = (p90.lower !== null && p90.upper !== null)
+          ? fmt(Number(p90.upper) - Number(p90.lower), 2)
+          : "—";
+        history.unshift({
+          rating: req.rating,
+          issuer: req.issuer_id,
+          method: data.calibration_method,
+          price: fmt(data.point_price, 2),
+          width90: width
+        });
+        if (history.length > 5) history = history.slice(0, 5);
+        renderCompare();
       }
 
       function render(data) {
         placeholder.hidden = true;
         out.hidden = false;
-        document.getElementById("point_price").textContent = fmt(data.point_price, 4);
-        document.getElementById("point_spread").textContent = fmt(data.point_spread_bps, 2);
-        document.getElementById("liq").textContent = data.liquidity_bucket;
-        document.getElementById("n_comp").textContent = String(data.n_comparables);
-        document.getElementById("curve").textContent = data.curve_date;
-        document.getElementById("model").textContent = data.model_version;
-        document.getElementById("method").textContent = data.calibration_method;
-        document.getElementById("asof_out").textContent = data.as_of;
+        lastPayload = data;
+        $("kpi_price").textContent = fmt(data.point_price, 2);
+        $("kpi_spread").textContent = fmt(data.point_spread_bps, 1);
+        var p90 = data.price_intervals["90"] || {};
+        $("kpi_range").textContent = fmt(p90.lower, 2) + " – " + fmt(p90.upper, 2);
+        $("kpi_liq").innerHTML = badgeHtml(data.liquidity_bucket);
+        $("kpi_comp").textContent = String(data.n_comparables);
+        $("meta").textContent =
+          "Curve date " + data.curve_date +
+          " · Calibration " + data.calibration_method +
+          " · Model " + data.model_version;
         tbody.innerHTML = "";
         ["80", "90", "95"].forEach(function (lv) {
           var s = data.spread_intervals_bps[lv] || {};
@@ -411,33 +840,50 @@
           var tr = document.createElement("tr");
           tr.innerHTML =
             "<td>" + lv + "%</td>" +
-            "<td>" + fmt(s.lower, 2) + "</td>" +
-            "<td>" + fmt(s.upper, 2) + "</td>" +
-            "<td>" + fmt(p.lower, 4) + "</td>" +
-            "<td>" + fmt(p.upper, 4) + "</td>";
+            "<td>" + fmt(s.lower, 1) + "</td>" +
+            "<td>" + fmt(s.upper, 1) + "</td>" +
+            "<td>" + fmt(p.lower, 2) + "</td>" +
+            "<td>" + fmt(p.upper, 2) + "</td>";
           tbody.appendChild(tr);
         });
-        drawBars(data);
+        drawChart(data, chartMode);
       }
+
+      $("mode_price").addEventListener("click", function () {
+        chartMode = "price";
+        $("mode_price").classList.add("active");
+        $("mode_spread").classList.remove("active");
+        if (lastPayload) drawChart(lastPayload, chartMode);
+      });
+      $("mode_spread").addEventListener("click", function () {
+        chartMode = "spread";
+        $("mode_spread").classList.add("active");
+        $("mode_price").classList.remove("active");
+        if (lastPayload) drawChart(lastPayload, chartMode);
+      });
+      $("clear_compare").addEventListener("click", function () {
+        history = [];
+        renderCompare();
+      });
 
       form.addEventListener("submit", function (ev) {
         ev.preventDefault();
         clearErrors();
-        var fd = new FormData(form);
+        var couponPct = Number($("coupon_pct").value);
         var body = {
-          rating: fd.get("rating"),
-          sector: fd.get("sector"),
-          seniority: fd.get("seniority"),
-          coupon: Number(fd.get("coupon")),
-          maturity_date: fd.get("maturity_date"),
-          frequency: Number(fd.get("frequency")),
-          day_count: fd.get("day_count"),
-          callable: fd.get("callable") === "on",
-          issuer_id: String(fd.get("issuer_id") || "").trim(),
-          as_of: fd.get("as_of"),
-          calibration_method: fd.get("calibration_method")
+          rating: $("rating").value,
+          sector: $("sector").value,
+          seniority: $("seniority").value,
+          coupon: couponPct / 100.0,
+          maturity_date: $("maturity_date").value,
+          frequency: Number($("frequency").value),
+          day_count: $("day_count").value,
+          callable: $("callable").checked,
+          issuer_id: String($("issuer_id").value || "").trim(),
+          as_of: $("as_of").value,
+          calibration_method: $("calibration_method").value
         };
-        submit.disabled = true;
+        setLoading(true);
         fetch("/value", {
           method: "POST",
           headers: { "content-type": "application/json" },
@@ -451,16 +897,28 @@
             var detail = result.payload && result.payload.detail !== undefined
               ? result.payload.detail
               : result.payload;
-            showErrors("HTTP " + result.status + "\n" + formatDetail(detail));
+            showErrors(parseDetail(detail));
             return;
           }
           render(result.payload);
+          pushHistory(body, result.payload);
         }).catch(function (err) {
-          showErrors(String(err && err.message ? err.message : err));
+          showErrors([{ field: "network", message: String(err && err.message ? err.message : err) }]);
         }).finally(function () {
-          submit.disabled = false;
+          setLoading(false);
         });
       });
+
+      fetch("/health")
+        .then(function (res) { return res.ok ? res.json() : Promise.reject(); })
+        .then(function (body) {
+          health.className = "pill ok";
+          health.textContent = "Model loaded v" + (body.model_version || "?");
+        })
+        .catch(function () {
+          health.className = "pill bad";
+          health.textContent = "API offline";
+        });
     })();
   </script>
 </body>
